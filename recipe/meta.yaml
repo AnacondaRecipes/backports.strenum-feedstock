@@ -6,50 +6,42 @@ package:
   version: {{ version }}
 
 source:
-  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/backports_strenum-{{ version }}.tar.gz
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/backports_strenum-{{ version }}.tar.gz
   sha256: 77c52407342898497714f0596e86188bb7084f89063226f4ba66863482f42414
 
 build:
-  noarch: python
-  {% if build_type == 'regular' %}
   script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
-  {% endif %}
-  number: 2
+  number: 0
+  # StrEnum is added to the Python standard library in v3.11
+  # See: https://docs.python.org/3/library/enum.html#enum.StrEnum
+  skip: true  # [py>310]
 
 requirements:
   host:
-    {% if build_type == 'regular' %}
-    - python >=3.8,<3.11
-    - backports
-    - poetry-core
+    - python
     - pip
-    {% endif %}
+    - poetry-core
   run:
-    {% if build_type == 'regular' %}
-    - python >=3.8.6,<3.11
-    - backports
-    {% else %}
-    - python >=3.12
-    {% endif %}
+    - python
 
 test:
-  {% if build_type == 'regular' %}
-  imports:
-    - backports.strenum
   requires:
     - pip
+  imports:
+    - backports.strenum
   commands:
     - pip check
-  {% else %}
-  commands:
-    - python -c "from enum import StrEnum"
-  {% endif %}
 
 about:
   home: https://github.com/clbarnes/backports.strenum
   summary: Base class for creating enumerated constants that are also subclasses of str
   license: PSF-2.0
   license_file: LICENSE
+  license_family: PSF
+  description: |
+    A backport of (copy and paste from) python 3.11's StrEnum class for Python >=3.8.6
+  doc_url: https://github.com/clbarnes/backports.strenum#class-enumstrenum
+  dev_url: https://github.com/clbarnes/backports.strenum
 
 extra:
   recipe-maintainers:
